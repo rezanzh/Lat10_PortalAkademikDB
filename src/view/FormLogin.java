@@ -107,6 +107,8 @@ public class FormLogin extends javax.swing.JFrame {
             session = new UserSession("admin", "Administrator FT UNIGAL", "Admin");
         } else if (user.equals("dosen") && pass.equals("dosen123")) {
             session = new UserSession("dosen", "Dosen Sistem Informasi", "Dosen");
+        } else if (user.equals("mhs") && pass.equals("mhs123")) {
+            session = new UserSession("mhs", "Mahasiswa FT UNIGAL", "Mahasiswa");
         }
         
         if (session != null) {

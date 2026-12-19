@@ -44,6 +44,7 @@ public class FormUtama extends javax.swing.JFrame {
         mnuFile = new javax.swing.JMenu();
         mnuLogout = new javax.swing.JMenuItem();
         mnuKeluar = new javax.swing.JMenuItem();
+        mnuProfil = new javax.swing.JMenuItem();
         jMenu2 = new javax.swing.JMenu();
         mnuKelolaMahasiswa = new javax.swing.JMenuItem();
         jMenu3 = new javax.swing.JMenu();
@@ -64,6 +65,10 @@ public class FormUtama extends javax.swing.JFrame {
         mnuKeluar.setText("Keluar");
         mnuKeluar.addActionListener(this::mnuKeluarActionPerformed);
         mnuFile.add(mnuKeluar);
+
+        mnuProfil.setText("Profil");
+        mnuProfil.addActionListener(this::mnuProfilActionPerformed);
+        mnuFile.add(mnuProfil);
 
         menuBar.add(mnuFile);
 
@@ -149,6 +154,13 @@ public class FormUtama extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_mnuKeluarActionPerformed
 
+    private void mnuProfilActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuProfilActionPerformed
+        // TODO add your handling code here:
+        DialogProfil dlg = new DialogProfil(this, true, currentUser);
+        dlg.setLocationRelativeTo(this);
+        dlg.setVisible(true);
+    }//GEN-LAST:event_mnuProfilActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -184,6 +196,7 @@ public class FormUtama extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuKelolaMahasiswa;
     private javax.swing.JMenuItem mnuKeluar;
     private javax.swing.JMenuItem mnuLogout;
+    private javax.swing.JMenuItem mnuProfil;
     private javax.swing.JMenuItem mnuTentang;
     // End of variables declaration//GEN-END:variables
 }
