@@ -23,16 +23,23 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
     public DialogMahasiswaDB(java.awt.Frame parent, boolean modal, boolean isAdmin) {
         super(parent, modal);
         initComponents();
-        String[] kolom = {"NIM", "Nama Mahasiswa", "Program Studi", "Angkatan"};
+        String[] kolom = {"NIM", "Nama Mahasiswa", "Email", "Program Studi", "Angkatan"};
         tableModel = new DefaultTableModel(kolom, 0);
         tblMahasiswa.setModel(tableModel);
-        btnSimpan.setEnabled(isAdmin); // Hanya Admin yang dapat menambah data
+
+        btnSimpan.setEnabled(isAdmin);
+        btnReset.setEnabled(isAdmin);
+        txtNim.setEditable(isAdmin);
+        txtNama.setEditable(isAdmin);
+        txtEmail.setEditable(isAdmin);
+        txtAngkatan.setEditable(isAdmin);
+        cmbProdi.setEnabled(isAdmin);
         tampilData();
     }
     
      private void tampilData() {
     tableModel.setRowCount(0);
-    String sql = "SELECT nim, nama, prodi, angkatan FROM tb_mahasiswa ORDER BY nim ASC";
+    String sql = "SELECT nim, nama, email, prodi, angkatan FROM tb_mahasiswa ORDER BY nim ASC";
 
     try (Connection conn = KoneksiDB.getConnection();
          PreparedStatement ps = conn.prepareStatement(sql);
@@ -42,6 +49,7 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
             Object[] baris = {
                 rs.getString("nim"),
                 rs.getString("nama"),
+                rs.getString("email"),
                 rs.getString("prodi"),
                 rs.getInt("angkatan")
             };
@@ -53,6 +61,7 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
         JOptionPane.showMessageDialog(this,
             "Gagal memuat data: " + e.getMessage(),
             "Database Error", JOptionPane.ERROR_MESSAGE);
+    
     }
      }
     /**
@@ -77,6 +86,8 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
         btnRefresh = new javax.swing.JButton();
         btnReset = new javax.swing.JButton();
         btnTutup = new javax.swing.JButton();
+        lblEmail = new javax.swing.JLabel();
+        txtEmail = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblMahasiswa = new javax.swing.JTable();
         jLabel5 = new javax.swing.JLabel();
@@ -106,6 +117,9 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
         btnReset.addActionListener(this::btnResetActionPerformed);
 
         btnTutup.setText("Tutup");
+        btnTutup.addActionListener(this::btnTutupActionPerformed);
+
+        lblEmail.setText("Email");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -113,26 +127,29 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnReset, javax.swing.GroupLayout.DEFAULT_SIZE, 84, Short.MAX_VALUE))
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel1)
-                            .addComponent(jLabel2))
+                            .addComponent(jLabel2)
+                            .addComponent(lblEmail))
                         .addGap(54, 54, 54)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(txtNim)
-                            .addComponent(cmbProdi, 0, 201, Short.MAX_VALUE))
+                            .addComponent(cmbProdi, 0, 201, Short.MAX_VALUE)
+                            .addComponent(txtEmail))
                         .addGap(15, 15, 15)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel4)
-                            .addComponent(jLabel3))))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 53, Short.MAX_VALUE)
+                            .addComponent(jLabel3))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 51, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnReset, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(42, 42, 42)))
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(txtNama, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtAngkatan, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -153,13 +170,17 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
                     .addComponent(jLabel4)
                     .addComponent(txtAngkatan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(cmbProdi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(11, 11, 11)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblEmail)
+                    .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnSimpan)
+                    .addComponent(btnTutup)
                     .addComponent(btnReset)
-                    .addComponent(btnRefresh)
-                    .addComponent(btnTutup))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(btnSimpan)
+                    .addComponent(btnRefresh))
+                .addContainerGap(30, Short.MAX_VALUE))
         );
 
         tblMahasiswa.setModel(new javax.swing.table.DefaultTableModel(
@@ -202,10 +223,10 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(22, 22, 22)
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 26, Short.MAX_VALUE)
+                .addGap(38, 38, 38)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel5)
                     .addComponent(lblStatusDB))
@@ -216,26 +237,35 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
-        // TODO add your handling code here:
+        // TODO add your handling code here:                                         
          String nim         = txtNim.getText().trim();
          String nama        = txtNama.getText().trim();
+         String email       = txtEmail.getText().trim();
          String prodi       = String.valueOf(cmbProdi.getSelectedItem());
          String rawAngkatan = txtAngkatan.getText().trim();
          
-         if (nim.isEmpty() || nama.isEmpty() || rawAngkatan.isEmpty()) {
+         if (nim.isEmpty() || nama.isEmpty() || email.isEmpty() || rawAngkatan.isEmpty()) {
              JOptionPane.showMessageDialog(this, "Semua kolom wajib diisi!",
                      "Peringatan", JOptionPane.WARNING_MESSAGE);
              return;
          }
+
+         if (!email.contains("@")) {
+             JOptionPane.showMessageDialog(this, "Email harus mengandung karakter '@'!",
+                     "Validasi Email", JOptionPane.WARNING_MESSAGE);
+             txtEmail.requestFocus();
+             return;
+         }
          
-         String sql = "INSERT INTO tb_mahasiswa (nim, nama, prodi, angkatan) VALUES (?, ?, ?, ?)";
+         String sql = "INSERT INTO tb_mahasiswa (nim, nama, email, prodi, angkatan) VALUES (?, ?, ?, ?, ?)";
          try (Connection conn = KoneksiDB.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
              
              ps.setString(1, nim);
              ps.setString(2, nama);
-             ps.setString(3, prodi);
-             ps.setInt(4, Integer.parseInt(rawAngkatan));
+             ps.setString(3, email);
+             ps.setString(4, prodi);
+             ps.setInt(5, Integer.parseInt(rawAngkatan));
              ps.executeUpdate();
              
              JOptionPane.showMessageDialog(this, "Data berhasil disimpan ke MySQL!");
@@ -260,16 +290,21 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
 
     private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
         // TODO add your handling code here:
-           resetForm();
+        resetForm();
     }//GEN-LAST:event_btnResetActionPerformed
 
+    private void btnTutupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTutupActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnTutupActionPerformed
     
     private void resetForm() {
-    txtNim.setText("");
-    txtNama.setText("");
-    cmbProdi.setSelectedIndex(0);
-    txtAngkatan.setText("2026");
-    txtNim.requestFocus();
+        txtNim.setText("");
+        txtNama.setText("");
+        txtEmail.setText("");
+        cmbProdi.setSelectedIndex(0);
+        txtAngkatan.setText("");
+        txtNim.requestFocus();
 }
     /**
      * @param args the command line arguments
@@ -321,9 +356,11 @@ public class DialogMahasiswaDB extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblEmail;
     private javax.swing.JLabel lblStatusDB;
     private javax.swing.JTable tblMahasiswa;
     private javax.swing.JTextField txtAngkatan;
+    private javax.swing.JTextField txtEmail;
     private javax.swing.JTextField txtNama;
     private javax.swing.JTextField txtNim;
     // End of variables declaration//GEN-END:variables
